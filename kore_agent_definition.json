@@ -1,0 +1,39 @@
+{
+  "bot_name": "BharatAssure Claims Assistant",
+  "intents": [
+    {
+      "intent": "check_claim_status",
+      "description": "Customer asks about the status of an insurance claim",
+      "utterances_en": ["claim status", "where is my claim", "check my claim"],
+      "utterances_hi": ["क्लेम स्टेटस", "मेरा क्लेम कहाँ है", "क्लेम का हाल"],
+      "entities": [
+        { "name": "policy_number", "type": "regex", "pattern": "[A-Z]{2}[0-9]{8}", "required": true, "prompt_en": "Please share your policy number (e.g. AB12345678)." }
+      ],
+      "dialog_task": "CheckClaimStatusTask"
+    },
+    {
+      "intent": "download_policy_document",
+      "description": "Customer wants their policy PDF",
+      "utterances_en": ["policy copy", "download policy document"],
+      "entities": [{ "name": "policy_number", "type": "regex", "pattern": "[A-Z]{2}[0-9]{8}", "required": true }],
+      "dialog_task": "PolicyDocTask"
+    },
+    {
+      "intent": "talk_to_agent",
+      "description": "Escalation to human",
+      "utterances_en": ["agent", "human", "customer care"],
+      "dialog_task": "HandoffTask"
+    }
+  ],
+  "dialog_tasks": [
+    {
+      "name": "CheckClaimStatusTask",
+      "nodes": [
+        { "node": "capture_entity", "entity": "policy_number" },
+        { "node": "service_call", "service": "orchestration_bridge", "endpoint": "/kore-webhook", "payload": { "intent": "check_claim_status", "slots": { "policy_number": "{{policy_number}}" } } },
+        { "node": "message", "text": "{{service_result.message}}" }
+      ]
+    }
+  ],
+  "channels": ["web", "whatsapp", "alexa"]
+}
